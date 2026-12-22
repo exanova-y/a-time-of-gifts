@@ -2,6 +2,17 @@
 
 ## 2026-12-22
 
+- Study 69 shows the mountains alone. Strokes widen up to 42 pixels where a
+  slope keeps one colour and stay fine along ridges and reeds.
+- Study 68 keeps the meadow's own brush pattern and finds intermediate
+  sky strokes by repeatedly bisecting the gap between matched brushes.
+- Study 67 paints the surf up out of the rainbow lake. Incoming strokes
+  climb from the water, lean right into the crest and settle into the wave.
+- Study 66 spreads the strokes over eight piano pulses and keeps the
+  speed of each mark, the flight and the circling pair.
+- Study 65 grows the meadow in changing strokes, then carries the purple
+  sky through turquoise to the mountains with horizontal brushwork.
+  Study 64 tests the same timing with individual grass blades.
 - Study 63 holds the moon shot for the first trio and varies sky brushes
   from 5 to 32 pixels. Study 62 broadens the opening sky in the full cut.
 - Study 61 keeps 58's flight with 50's emerald vanes. The painting and its

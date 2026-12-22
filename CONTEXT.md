@@ -1,5 +1,59 @@
 # Dusk motion studies
 
+### Broad strokes on the mountains (69)
+
+- **Initial state** — The slopes in 65 were covered in fine marks of one size.
+- **Goal state** — Mix broad and small strokes where the colour barely changes.
+- **Obstacle** — Broad marks smear ridges and reeds. Cap each width at 55% of
+  the distance to the nearest change of colour, and thin the fine marks that
+  would bury the broad ones.
+- **Scale** — Strokes span 5–42 pixels. Mean change between frames over the
+  hills was 8.3 levels, against 8.4 with the original brush.
+
+### From moonlit reeds to mountain brushwork (68)
+
+- **Initial state** — 66 drew a separate layer of grass and horizontal sky
+  strokes before revealing the second painting.
+- **Goal state** — Let the meadow keep its own marks while the sky takes
+  on the brushwork of the slopes over eight bass pulses.
+- **Obstacle** — Matching afresh every frame makes a brush change partners.
+  CUDA keeps a nearby mark from the same brush layer for its lifetime.
+  Six bisections give 64 intervals of width, length, angle and curvature.
+  At halfway the strokes lean horizontal and the turquoise takes light
+  and shade from both shots.
+- **Scale** — 280 frames at 1024 × 640 rendered and encoded in 53.98 s on
+  the GB10. CPU time was 109.85 s user and 56.32 s system.
+
+### Surf rising from the lake (67)
+
+- **Initial state** — Every dissolve arrived sky first and worked down, with
+  incoming marks already in their final directions.
+- **Goal state** — From the rainbow lake to the surf, paint the water upward
+  on slightly curved strokes that turn into the wave.
+- **Obstacle** — A mark draws itself from tail to head, so its direction
+  sets which way it paints. Marks at the front point up, lean up to 0.95 rad
+  right with height, grow 80% longer and travel 2.2 px a frame. They relax to
+  the wave's edge directions within a third of the dissolve. The arrival
+  order now runs bottom to top with the middle ahead.
+- **Scale** — One dissolve of about 80 frames. The GB10 rendered and
+  encoded 744 frames in 84.32 s. At 4 px a frame and 120% extra length the
+  strokes read as motion blur across the whole frame.
+- **Open question** — `swell.py` swaps `render.Strokes` and `render.Separate`
+  by name. `render.frames` should take the painter and dissolve as arguments
+  once it is no longer being edited in parallel.
+
+### First light in the meadow (64–66)
+
+- **Initial state** — The reeds and the moon changed together.
+- **Goal state** — Grow the meadow first, then take the purple sky through
+  turquoise to the mountains.
+- **Obstacle** — Stretching the whole timeline slows each brush. In 66
+  the colour change takes eight bass pulses while each grass stroke takes
+  about 0.74 pulses and each horizontal sky stroke takes 0.60.
+- **Scale** — With cached depth, the GB10 rendered and encoded 280 frames
+  in 42.74 s for 64, 44.94 s for 65 and 56.95 s for 66. CPU time for 66
+  was 110.95 s user and 57.67 s system.
+
 ### Moonlit sky (62–63)
 
 - **Initial state** — The first sky in 60 had small marks and dissolved
@@ -26,6 +80,9 @@
 - **Scale** — 640 lamps per frame. Wings keep at least 86% coverage. The GB10
   rendered and encoded 744 frames in 90.91 s while sharing the GPU, up from
   66.01 s with the light table.
+- **Turns** — Kept 58's tumbles by choice. A trial of rolls tilted 14° off
+  the beak cut tail-first flight from 18.7% of turn frames to 0%, but lost
+  the somersaults and flat spins that give each landscape its character.
 - **Open question** — Lamps cover only what the camera sees. The half of the
   world behind it gets the mean colour, which is wrong for the rainbow, whose
   sun must be behind the viewer. The glow is one flat colour per feather

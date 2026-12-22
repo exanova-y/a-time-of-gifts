@@ -25,25 +25,11 @@
 # ///
 """58's counterturns in 50's plumage, lit by the painting and its depth."""
 
-import counterturn
 import cv2
 import numpy as np
-from counterturn import PITCH, ROLL, YAW, film, trio, unit
+from counterturn import film, trio
 
 TEAL = np.array([20, 126, 104])  # 50's vane pigment under its iridescence.
-# 58 somersaults and spins flat, which sends a bird tail-first for 19% of its
-# turns. Roll about the beak instead, tilted 14 degrees towards 58's axis so
-# each landscape keeps its own turn. 58 itself is unchanged.
-TILTS = [0 * YAW, PITCH, PITCH, YAW, YAW, 0 * YAW, 0.72 * (YAW + PITCH)]
-counterturn.TURNS = [
-    (note, unit(ROLL + 0.25 * TILTS[min(j, 6)]))
-    for j, (note, _) in enumerate(counterturn.TURNS)
-]
-counterturn.SENSE = {
-    (j, k): counterturn.against(axis, note, k)
-    for j, (note, axis) in enumerate(counterturn.TURNS)
-    for k in range(3)
-}
 U, V = np.meshgrid(np.arange(-496, 512, 32), np.arange(-304, 320, 32))
 
 

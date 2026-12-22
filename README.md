@@ -109,6 +109,26 @@ scripts/london/
 
 ### Dusk film
 
+[69](examples/69-dusk-massif.mp4) is the mountain shot alone. Strokes grow
+to fit the open slope around them, up to 42 pixels wide, and stay small near
+ridges and reeds. Run `uv run scripts/relief/massif.py` with clip 21 and the
+depth setup below. Edit `SMALL`, `LARGE` and `ROOM` for the range of sizes.
+
+[68](examples/68-dusk-midpoints.mp4) uses the second shot's grass strokes
+as the meadow changes colour. The sky passes through six levels of stroke
+midpoints between the two paintings. Run
+`uv run scripts/relief/moon.py --midpoints` with the inputs for 65.
+
+[66](examples/66-dusk-long-dawn.mp4) gives the meadow and sky eight bass
+pulses while each stroke keeps its speed. Run `uv run scripts/relief/moon.py --long`.
+
+[65](examples/65-dusk-painted-dawn.mp4) grows the meadow in strokes that
+shift from the colours of the reeds to those of the grass. Horizontal
+strokes turn the purple sky turquoise before the mountains appear. Run
+`uv run scripts/relief/moon.py --paint` with clips 02 and 21 and the depth
+setup below. Use `--meadow` for [64](examples/64-dusk-daybreak.mp4), the
+first pass with individual blades.
+
 [63](examples/63-dusk-moon.mp4) holds the moonlit reeds until the first
 trio leaves. Run `uv run scripts/relief/moon.py --widths 5 32` to set the
 sky brush range in pixels. This uses shot 02 and the depth setup below.
@@ -116,6 +136,11 @@ sky brush range in pixels. This uses shot 02 and the depth setup below.
 [62](examples/62-dusk-broad-sky.mp4) gives the opening sky of 60 broader
 marks. Run `uv run scripts/relief/counterturn.py --sky` for the full cut.
 [Compare 60 on the left and 62 on the right](examples/62-dusk-broad-sky.jpg).
+
+[67](examples/67-dusk-swell.mp4) is 61 with a new dissolve from the rainbow
+lake into the surf. The wave is painted from the water upward, on strokes
+that climb and lean right into the crest. Run `uv run scripts/relief/swell.py`.
+Edit `LEAN`, `STRETCH` and `SPEED` for the arcs.
 
 [61](examples/61-dusk-backlit.mp4) keeps 58's flight and gives the birds
 50's emerald plumage. The painting lights them: each patch of it is a lamp
@@ -156,8 +181,12 @@ scripts/relief/
 ├── magpies.py   Bodies, articulated wings and piano-timed flight
 ├── counterturn.py  Counterturns and film assembly
 ├── sky.py       CUDA sky strokes and masks for the moon and reeds
-├── moon.py      Standalone moon shot with variable brush widths
+├── moon.py      Moon shot and piano timing for the first transition
+├── massif.py    Mountain shot with strokes sized to the open slope for 69
+├── growth.cu    Grass growth, changing pigments and horizontal sky strokes
+├── midpoint.cu  Local brush matching and recursive sky midpoints
 ├── backlit.py   50's plumage lit by the painting for 61
+├── swell.py     Climbing strokes from the lake into the surf for 67
 └── duet.py      Paired orbits and lighting for 59 and 60
 ```
 
@@ -278,8 +307,14 @@ an existing cut keeps its number. The slow and quick cuts ran in parallel.
 | Three magpies followed by a circling pair in changing light | [59](examples/59-dusk-duet.mp4) | — |
 | Counterturns and circling pairs with translucent wings | [60](examples/60-dusk-counterduet.mp4) | — |
 | 58's counterturns with 50's plumage, lit by each painting | [61](examples/61-dusk-backlit.mp4) | — |
+| 61 with the surf painted upward from the rainbow lake | [67](examples/67-dusk-swell.mp4) | — |
 | Broader strokes in the first sky of 60 | [62](examples/62-dusk-broad-sky.mp4) | [Compare](examples/62-dusk-broad-sky.jpg) |
 | Moonlit reeds with varied sky strokes | [63](examples/63-dusk-moon.mp4) | — |
+| Grass growing before dawn | [64](examples/64-dusk-daybreak.mp4) | — |
+| Meadow and turquoise sky in brushstrokes | [65](examples/65-dusk-painted-dawn.mp4) | — |
+| Eight pulses from moonlight to mountains | [66](examples/66-dusk-long-dawn.mp4) | — |
+| Mountains alone with varied, broader strokes | [69](examples/69-dusk-massif.mp4) | — |
+| Meadow brushwork and recursive sky midpoints | [68](examples/68-dusk-midpoints.mp4) | — |
 
 The five [individual shots](examples/dusk-shots/) use a separate 01–05
 sequence in [playback order](examples/dusk-shot-index.jpg).
