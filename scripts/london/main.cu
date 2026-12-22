@@ -45,12 +45,19 @@ void render(london::Controls controls) {
     upload("fields", flow, samples*field);
     auto weather = readArray<float2>("weather", samples);
     dim3 grid(64,40), tile(16,16);
+    Device<float4> river(controls.river ? pixels : 1);
+    if (controls.river) stream::clear<<<grid,tile>>>(plate.data(),ground.data());
     pigment::paint<<<grid,tile>>>(plate.data(), ground.data(), oil.data());
     check(cudaGetLastError());
     std::vector<Byte> bgr(pixels*3);
     for (int i=0; i<frames; ++i) {
         auto frame = sampleFrame(i, flow.data(), weather.data(), controls);
-        london::develop<<<grid,tile>>>(oil.data(), ground.data(), output.data(), frame);
+        if (controls.river) {
+            float m = controls.motion;
+            stream::light<<<grid,tile>>>(oil.data(),river.data(),frame.t*m,frame.gust*m);
+            check(cudaGetLastError());
+        }
+        london::develop<<<grid,tile>>>(oil.data(), ground.data(), output.data(), frame, river.data());
         check(cudaGetLastError());
         check(cudaMemcpy(bgr.data(), output.data(), bgr.size(), cudaMemcpyDeviceToHost));
         if (fwrite(bgr.data(), 1, bgr.size(), stdout) != bgr.size())
@@ -69,9 +76,10 @@ float control(const std::string& arg) {
 int main(int argc, char** argv) {
     try {
         bool height = argc == 5 && std::string(argv[4]) == "--height";
-        if (argc != 4 && !height)
-            throw std::invalid_argument("Usage: london camera motion light [--height]");
-        render({control(argv[1]), control(argv[2]), control(argv[3]), height});
+        bool river = argc == 5 && std::string(argv[4]) == "--river";
+        if (argc != 4 && !height && !river)
+            throw std::invalid_argument("Usage: london camera motion light [--height | --river]");
+        render({control(argv[1]), control(argv[2]), control(argv[3]), height, river});
     } catch (const std::exception& e) {
         fprintf(stderr, "London: %s\n", e.what());
         return 1;

@@ -59,18 +59,16 @@ and supersample the silhouettes. The timings compare different workloads.
 
 ### A Time of Gifts
 
-- **Initial state** — Study 52 moved river strokes using optical flow.
-- **Goal state** — In 53 let a wave change both the marks and the light.
-- **Obstacle** — Smooth reflections looked striped. Let displaced brush
-  contrast break up the glints and fade fine waves with distance.
-- **Scale** — GB10 rendering and encoding took 1.30 s for 168 cached frames.
-
-- **Initial state** — Study 51 used scripted waves on the Thames.
-- **Goal state** — In 52, transfer motion and light while preserving the London photograph.
-- **Obstacle** — Wan obscured the far channel. Stretch its first 56 frames there
-  and retain all 120 near the camera. Smooth exposure separately from glints.
-- **Scale** — On the GB10 Wan took 329 s. With depth cached, CPU flow and field
-  preparation took 2.95 s. CUDA rendering and encoding took 1.08 s for 168 frames.
+- **Initial state** — 51 scripted the waves. In 52 Wan obscured the far channel,
+  so stretch 56 frames of flow there and retain all 120 up close. Smooth exposure
+  separately from glints. In 53 wave slopes and brush contrast broke up the
+  reflections, but the old water texture still showed through.
+- **Goal state** — In 54 let the height field supply the entire moving surface.
+- **Obstacle** — Brushes on land can pick up water colour. Clear the mask before
+  loading them. Substituting a checkerboard for the river and changing the old
+  ripple and relief inputs left all 168 raw frames identical.
+- **Scale** — Wan took 329 s and CPU preparation with depth cached took 2.95 s.
+  GB10 rendering and encoding took 1.08 s for 52, 1.30 s for 53 and 1.10 s for 54.
 
 - **Initial state** — Study 40 had 18 shots and an earlier station flock.
 - **Goal state** — Connect the London lamp with the imagined tram light

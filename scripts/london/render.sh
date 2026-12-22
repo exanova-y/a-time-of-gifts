@@ -6,7 +6,8 @@ mkdir -p "$build" examples
 case "$*" in
     "") output=${OUTPUT:-examples/52-dusk-london.mp4} ;;
     --height) output=${OUTPUT:-examples/53-dusk-thames.mp4} ;;
-    *) echo "Usage: $0 [--height]" >&2; exit 2 ;;
+    --river) output=${OUTPUT:-examples/54-dusk-river.mp4} ;;
+    *) echo "Usage: $0 [--height | --river]" >&2; exit 2 ;;
 esac
 if [[ ! -s "$build/reference.mp4" ]]; then
     uv run --no-project python scripts/london/reference.py

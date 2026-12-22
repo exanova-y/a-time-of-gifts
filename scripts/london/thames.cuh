@@ -2,6 +2,7 @@
 #include "pigment.cuh"
 #include "snow.cuh"
 #include "height.cuh"
+#include "river.cuh"
 
 namespace london {
 using Byte = unsigned char;
@@ -11,7 +12,7 @@ using water::ramp;
 
 struct Controls {
     float camera = 0, motion = 1, light = 1;
-    bool height = false;
+    bool height = false, river = false;
 };
 
 struct Frame {
@@ -83,31 +84,55 @@ __device__ float color(int c, float base, float warm, float snow, Exposure e) {
     return fmaxf(0,value-excess+29*excess/(29+excess));
 }
 
-__global__ void develop(const Byte* oil, const float4* surface, Byte* out, Frame f) {
-    int x = blockIdx.x*16+threadIdx.x, y = blockIdx.y*16+threadIdx.y;
-    int i = y*1024+x;
-    // Optional level travel has its own clock and never changes the horizon.
-    float advance = .052f*f.controls.camera*ramp(0,7,f.t)*surface[i].x;
-    float u = mix(x,598,advance), v = mix(y,326,advance);
-    int sx = __float2int_rn(u), sy = __float2int_rn(v);
-    float4 g = surface[sy*1024+sx], field = guide(f,sx,sy);
-    float wet = river(u,v);
+__device__ float3 material(const Byte* oil, float u, float v, Frame f, float4 field, Exposure& e) {
+    float wet = f.controls.river ? 0.f : river(u,v);
     auto flow = current(f,u,v,field,wet);
     float m = f.controls.motion;
     thames::Paint paint = {flow,0,0};
     if (f.controls.height) paint = thames::paint(oil,u,v,f.t*m,f.gust*m,wet,flow);
     auto point = paint.point;
     if (f.controls.height && wet>0 && river(point.x,point.y)<=0) point = make_float2(u,v);
-    float b = water::sample(oil,point.x,point.y);
-    float r = water::sample(oil+2,point.x,point.y);
-    float warm = ramp(5,54,r-b);
-    auto e = lighting(f,u,v,g,field,wet*(f.controls.height ? .24f : 1.f));
     e.sparkle += paint.sky;
     e.amber += 1.95f*paint.gold;
+    return make_float3(water::sample(oil,point.x,point.y),water::sample(oil+1,point.x,point.y),
+                       water::sample(oil+2,point.x,point.y));
+}
+
+__device__ float3 pigmentAt(const Byte* oil, const float4* channel, float u, float v,
+                           Frame f, float4 field, Exposure& e) {
+    float feather = 2+9*bell((v-348)/36);
+    float cover = f.controls.river ? ramp(-4,feather,stream::edge(u,v)) : 0;
+    if (cover<=0) return material(oil,u,v,f,field,e);
+    float4 dab = stream::strokes(channel,u,v);
+    e.amber += cover*2.55f*dab.w;
+    if (cover>=1) return make_float3(dab.x,dab.y,dab.z);
+    return make_float3(mix(water::sample(oil,u,v),dab.x,cover),
+                       mix(water::sample(oil+1,u,v),dab.y,cover),
+                       mix(water::sample(oil+2,u,v),dab.z,cover));
+}
+
+__global__ void develop(const Byte* oil, const float4* surface, Byte* out, Frame f,
+                        const float4* channel) {
+    int x = blockIdx.x*16+threadIdx.x, y = blockIdx.y*16+threadIdx.y;
+    int i = y*1024+x;
+    // Optional level travel has its own clock and never changes the horizon.
+    float advance = .052f*f.controls.camera*ramp(0,7,f.t)*surface[i].x;
+    float u = mix(x,598,advance), v = mix(y,326,advance);
+    int sx = __float2int_rn(u), sy = __float2int_rn(v);
+    float4 g = surface[sy*1024+sx];
+    float4 field = guide(f,sx,sy);
+    if (f.controls.river) {
+        float sky = ramp(-12,-2,stream::edge(u,v));
+        if (sky>0) field.w = mix(field.w,guide(f,sx,180).w,sky);
+    }
+    float wet = f.controls.river ? 0.f : river(u,v);
+    auto e = lighting(f,u,v,g,field,wet*(f.controls.height ? .24f : 1.f));
+    float3 dab = pigmentAt(oil,channel,u,v,f,field,e);
+    float warm = ramp(5,54,dab.z-dab.x);
     float snow = londonSnow::coverage(x,y,f.t*f.controls.motion,f.gust*f.controls.motion,g.x);
     float grain = (water::random01(i)-.5f)*5;
     for (int c=0; c<3; ++c) {
-        float ink = water::sample(oil+c,point.x,point.y);
+        float ink = c==0 ? dab.x : c==1 ? dab.y : dab.z;
         out[3*i+c] = __float2uint_rn(__saturatef((color(c,ink,warm,snow,e)+grain)/255)*255);
     }
 }

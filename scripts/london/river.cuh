@@ -22,12 +22,14 @@ __device__ float edge(float x, float y) {
 // brush centre lies on the bank. Keep depth for the snow and camera.
 __global__ void clear(Byte* plate, float4* surface) {
     int x = blockIdx.x*16+threadIdx.x, y = blockIdx.y*16+threadIdx.y;
-    if (edge(x,y)<0) return;
+    if (edge(x,y)<-1) return;
     int i = y*1024+x;
     surface[i] = make_float4(surface[i].x,0,0,0);
-    plate[3*i] = 104;
-    plate[3*i+1] = 97;
-    plate[3*i+2] = 90;
+    float haze = bell((y-342)/49);
+    float value = mix(78,180-60*ramp(570,965,x),haze);
+    plate[3*i] = value+3;
+    plate[3*i+1] = value;
+    plate[3*i+2] = value+2;
 }
 
 struct Mirror {
@@ -40,11 +42,12 @@ __device__ Mirror reflect(float x, float y, float t, float gust) {
     float dot = (pitch+s.dz+s.dx*(x-512)/thames::focal)/(1+s.dx*s.dx+s.dz*s.dz);
     float u = x-2*thames::focal*dot*s.dx;
     float v = y+(y-thames::horizon)*s.height/(thames::eye-s.height);
-    float ripple = noise(x*.049f+t*.7f, v*.23f-t*2.35f)-.5f;
-    float fine = noise(x*.127f-t*.68f,v*.43f-t*1.74f)-.5f;
-    float relief = 1.6f*ripple+fine;
-    float tilt = 2*dot-pitch+.068f*relief;
-    return {u+16*relief,fminf(311,338-650*tilt),pitch,tilt,relief};
+    float bend = 5*noise(.024f*x+t*.35f,.056f*v-t*.65f);
+    float ripple = noise(x*.072f+t*.7f, (v+bend)*.32f-t*2.35f)-.5f;
+    float fine = noise(x*.142f-t*.68f,(v-bend)*.48f-t*1.74f)-.5f;
+    float relief = 1.65f*ripple+fine;
+    float tilt = 2*dot-pitch+.088f*relief;
+    return {u+24*relief,fminf(311,338-650*tilt),pitch,tilt,relief};
 }
 
 // Project only the painted skyline into the river. A soft footprint
@@ -57,7 +60,7 @@ __device__ float backdrop(const Byte* paint, Mirror r) {
          + .20f*water::sample(paint,x-2,y-18);
 }
 
-__device__ float lamps(float x, float y, Mirror r) {
+__device__ float lamps(float y, Mirror r) {
     float d = y-348;
     float warm = bell((r.x-382+.52f*d)/(26+.18f*d))*ramp(620,464,y);
     float chain = bell((r.x-348+.62f*d)/(16+.14f*d))*ramp(590,441,y);
@@ -65,7 +68,7 @@ __device__ float lamps(float x, float y, Mirror r) {
     float quay = bell((r.x-777)/(6+.16f*d)) + .74f*bell((r.x-942)/(13+.09f*d));
     float sheen = bell((r.tilt-.18f)/.106f);
     float glint = bell((r.tilt-.158f)/.043f);
-    float west = (warm+.62f*chain)*(.22f+sheen+.67f*glint);
+    float west = (warm+.62f*chain)*(.11f+.79f*sheen+.82f*glint);
     float east = clock*(.4f+bell((r.tilt-.19f)/.09f)) + .84f*quay*bell((r.tilt-.08f)/.062f);
     return (west+.73f*east)*(.91f+.32f*r.relief)*ramp(-.035f,.056f,r.tilt);
 }
@@ -74,13 +77,19 @@ __device__ float4 shade(const Byte* oil, float x, float y, Mirror r) {
     float near = ramp(346,659,y);
     float facing = tanhf((r.tilt-r.pitch)*6);
     float reflection = (.39f-.15f*near)*ramp(-.10f,.17f,r.tilt);
-    float shadow = 1-.46f*bell((x-251)/62)-.24f*bell((x-1000)/134);
-    float diffuse = 93-58*near + (11+20*near)*facing + 9*r.relief;
+    float shadow = 1-.51f*bell((x-251)/70)-.28f*bell((x-1000)/134);
+    float diffuse = 91-56*near + (9+20*near)*facing + 9*r.relief;
+    float edgeShade = 1-.41f*bell(edge(x,y)/11);
     float base = shadow*diffuse;
-    float gold = lamps(x,y,r);
-    return make_float4(base+reflection*backdrop(oil,r),
-                       base+reflection*backdrop(oil+1,r),
-                       base+reflection*backdrop(oil+2,r),gold);
+    // Distant ripples lose contrast into the same haze as the bridge.
+    float mist = .94f*bell((y-343)/77);
+    float far = 184-38*ramp(580,920,x)-30*bell((x-288)/86);
+    float gold = lamps(y,r)*(1-.72f*mist);
+    float value = mix(base,far,mist)*mix(edgeShade,1,mist);
+    reflection *= (1-mist)*edgeShade;
+    return make_float4(value+reflection*backdrop(oil,r)-15*gold,
+                       value+reflection*backdrop(oil+1,r),
+                       value+reflection*backdrop(oil+2,r)+5*gold,gold);
 }
 
 __global__ void light(const Byte* oil, float4* river, float t, float wind) {
@@ -102,7 +111,7 @@ __device__ float4 strokes(const float4* river, float x, float y) {
         float s = (x-u)*.082f;
         float a = (y-v+(random01(key+2)-.5f)*s*4+s*s)*.35f;
         float hairs = sinf(a*17+key%17)+.42f*sinf(a*37);
-        float alpha = .48f*__saturatef(3*(1-s*s*s*s-a*a)+.43f*hairs);
+        float alpha = .35f*__saturatef(3*(1-s*s*s*s-a*a)+.43f*hairs);
         float4 dab = river[v*1024+u];
         float ridge = 5.2f*hairs-6*a;
         paint.x = mix(paint.x,dab.x+ridge,alpha);

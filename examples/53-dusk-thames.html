@@ -24,7 +24,7 @@ input{accent-color:#e8bc80;width:100%;min-width:0;cursor:pointer;margin:0}
 section{border-bottom:1px solid #56616b;padding:4px 0}
 nav{color:#ccd7df;font-size:13px;font-variant-numeric:tabular-nums}
 nav button{flex:none;min-width:3.5em}output{flex:none;white-space:nowrap}
-footer{font:italic 18px/1.3 Book,Georgia,serif;color:#c6ced6;margin-top:1vh}
+footer{font:italic 18px/1.3 Book,Georgia,serif;color:#c6ced6;margin-top:1vh;flex-wrap:wrap}
 a{font:12px system-ui;color:inherit;text-underline-offset:4px}
 @media(max-width:550px){section,nav{gap:9px;font-size:12px}footer{font-size:15px}small{font-size:10px}}
 </style>
@@ -45,11 +45,26 @@ a{font:12px system-ui;color:inherit;text-underline-offset:4px}
   <output>0.0 / 7 s</output>
   <button id="sound" aria-pressed="false">Sound off</button>
 </nav>
-<footer>Simeon ten Holt · Canto Ostinato <a href="53-dusk-thames.mp4">Watch 53 alone ↗</a></footer>
+<footer>Simeon ten Holt · Canto Ostinato
+  <a id="other" href="?compare=54">Compare 53 and 54</a>
+  <a id="alone" href="53-dusk-thames.mp4">Watch 53 alone ↗</a>
+</footer>
 </main>
 <script>
 const find = s => document.querySelector(s)
 const waves = find('#waves'), old = find('#old'), split = find('#split'), frame = find('figure')
+if (new URLSearchParams(location.search).get('compare') === '54') {
+  document.title = 'The Thames · Dusk 53 & 54'
+  old.src = waves.src
+  waves.src = '54-dusk-river.mp4'
+  find('#first').textContent = '53 · Photo underneath'
+  find('#second').textContent = '54 · New river'
+  split.setAttribute('aria-label', 'Amount of study 53 visible')
+  find('#other').href = location.pathname
+  find('#other').textContent = 'Compare 52 and 53'
+  find('#alone').href = waves.src
+  find('#alone').textContent = 'Watch 54 alone ↗'
+}
 function reveal(amount) {
   split.value = amount
   frame.style.setProperty('--edge', split.value + '%')

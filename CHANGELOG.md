@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- Study 54 removes the photographed river before painting and builds the
+  reflections from the skyline, lamp positions and moving wave surface.
 - Study 53 adds a moving height field to the painted Thames. Its comparison
   player lets you slide between the original river in 52 and the new reflections.
 - Study 52 revisits shot 01, London. A local Wan reference guides the river

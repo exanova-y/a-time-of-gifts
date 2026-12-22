@@ -85,12 +85,19 @@ ripples redirect the lamplight inside the river mask. The camera, snow and
 score match [52](examples/52-dusk-london.mp4). Keep both videos beside the
 comparison page. Drag the divider or select a study to fill the frame.
 
+Run `bash scripts/london/render.sh --river` for [54](examples/54-dusk-river.mp4).
+This clears the photographed water before painting. The wave surface reflects
+the skyline and lamps, then receives fresh brushstrokes and the same snow.
+[Compare 53 and 54](examples/53-dusk-thames.html?compare=54) with both MP4s
+beside the player.
+
 ```
 scripts/london/
 ├── reference.py   ComfyUI graph and queue
 ├── fields.py      Stabilization, flow, depth and light
 ├── pigment.cuh    Edge-following brushwork
 ├── height.cuh     River height, surface normals and reflections
+├── river.cuh      Shoreline mask and newly painted river for 54
 ├── snow.cuh       Snowfall at different depths
 ├── thames.cuh     Water, camera and relighting
 ├── main.cu        CUDA renderer
@@ -184,6 +191,7 @@ an existing cut keeps its number. The slow and quick cuts ran in parallel.
 | A Time of Gifts, seven shots | [51](examples/51-dusk-a-time-of-gifts.mp4) | [Shot index](examples/51-dusk-a-time-of-gifts.html) |
 | 01 London, snow and reflected light | [52](examples/52-dusk-london.mp4) | [Photo](originals/dusk-london.png) |
 | 01 London, height field on the Thames | [53](examples/53-dusk-thames.mp4) | [Compare](examples/53-dusk-thames.html) |
+| 01 London, fully replaced water | [54](examples/54-dusk-river.mp4) | [Compare](examples/53-dusk-thames.html?compare=54) |
 
 The five [individual shots](examples/dusk-shots/) use a separate 01–05
 sequence in [playback order](examples/dusk-shot-index.jpg).
@@ -416,3 +424,4 @@ git -C "$vda" checkout --detach FETCH_HEAD
 curl -fL https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/256875362cff76724b920335dfb4b29dd611f66e/video_depth_anything_vits.pth \
   -o .dusk/video_depth_anything_vits.pth
 ```
+
