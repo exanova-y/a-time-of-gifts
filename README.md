@@ -21,7 +21,8 @@ Layout:
     ├── journey/       Native CUDA cut of the seven-shot film
     ├── london/        Native CUDA study of shot 01, London
     ├── magpies/       Native CUDA magpie and station studies
-    └── pan/           Native CUDA pan from 29 to the magpies
+    ├── pan/           Native CUDA pan from 29 to the magpies
+    └── relief/        Five textured landscapes and 3D magpies
 ```
 `src/assets/` keeps the same path as in `garden`, so the scripts run unchanged.
 
@@ -107,6 +108,42 @@ scripts/london/
 ```
 
 ### Dusk film
+
+[60](examples/60-dusk-counterduet.mp4) combines 58's counterturns with
+59's circling pairs. The moonlit birds start in silhouette. Light passes
+through the outer feathers as they turn. Run
+`uv run scripts/relief/counterturn.py --duet` with the same inputs as 57.
+
+[59](examples/59-dusk-duet.mp4) follows each trio with two magpies circling
+each other. The pair enters at 7.8, 19.4 and 27.2 seconds. The wings catch
+cool light over the reeds and surf, then gold over the valley. Run
+`uv run scripts/relief/render.py --duet` with the same inputs as 57.
+
+[58](examples/58-dusk-counterturn.mp4) keeps 57's landscapes and birds. The
+flight reverses as each painting arrives, and each painting has its own axis
+of rotation, turning against the curve of the path. Run
+`uv run scripts/relief/counterturn.py`. Edit `ROUTE` for the path and `TURNS`
+for the axes.
+
+[57](examples/57-dusk-relief.mp4) follows three magpies through the five
+landscapes of [33](examples/33-dusk-gpu-strokes.mp4). In 33 depth guides
+brushwork and some camera moves. In 57 the camera and birds share a 3D
+coordinate system with each landscape. Each mesh covers the visible surface
+of its shot, so keep the camera close to the source viewpoint.
+
+With 33's source clips and Video Depth Anything setup below, run
+`uv run scripts/relief/render.py` on the GB10. Add `--meshes` to export
+one static landscape per shot to `.dusk/relief/` instead. Keep each OBJ
+beside its MTL and PNG. The birds animate separately in the film.
+
+```
+scripts/relief/
+├── render.py    Depth, camera, OBJ export and 33's stroke dissolves
+├── mesh.cu      CUDA rasterization, visibility and feather transmission
+├── magpies.py   Bodies, articulated wings and piano-timed flight
+├── counterturn.py  Route and counter-rotations for 58 and 60
+└── duet.py      Paired orbits and lighting for 59 and 60
+```
 
 [56](examples/56-dusk-magpies-clouds.mp4) plays 29's five landscapes. In the
 last, the camera circles left around the valley in 3D and lifts over the
@@ -220,6 +257,10 @@ an existing cut keeps its number. The slow and quick cuts ran in parallel.
 | 01 London, fully replaced water | [54](examples/54-dusk-river.mp4) | [Compare](examples/53-dusk-thames.html?compare=54) |
 | Landscapes from 29, pan left to the magpies in 50 | [55](examples/55-dusk-magpies-pan.mp4) | — |
 | 3D turn over the valley in 29 as magpies fly through the clouds | [56](examples/56-dusk-magpies-clouds.mp4) | — |
+| Three magpies through five landscapes rebuilt from 33's sources | [57](examples/57-dusk-relief.mp4) | — |
+| Magpies reverse with each landscape and spin against their path | [58](examples/58-dusk-counterturn.mp4) | — |
+| Three magpies followed by a circling pair in changing light | [59](examples/59-dusk-duet.mp4) | — |
+| Counterturns and circling pairs with translucent wings | [60](examples/60-dusk-counterduet.mp4) | — |
 
 The five [individual shots](examples/dusk-shots/) use a separate 01–05
 sequence in [playback order](examples/dusk-shot-index.jpg).

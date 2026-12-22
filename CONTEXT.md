@@ -1,5 +1,55 @@
 # Dusk motion studies
 
+### Counterturns and translucent wings (60)
+
+- **Initial state** — 58 had counterturns. The timed pairs in 59 had
+  opaque feathers and strong blue highlights under the moon.
+- **Goal state** — Combine the turns and pairs with a darker opening and
+  light coming through the outer wing feathers.
+- **Obstacle** — Turning with the camera drift caused a 51° jump in one
+  frame. Orient the birds along the spline before shifting the framing.
+  CUDA varies coverage across the shutter samples so the body behind a
+  feather stays opaque.
+- **Scale** — Peak rotation fell to 23° per frame. The GB10 rendered and
+  encoded 744 frames in 63.41 s with cached depth. CPU time across threads
+  was 198.88 s user and 96.97 s system.
+
+### Lit magpies and circling pair (59)
+
+- **Initial state** — 57 used a fixed light and ended just after the third trio.
+- **Goal state** — Give each landscape its own light and let a pair enter
+  as each trio exits.
+- **Obstacle** — The last orbit needed four bass pulses. Shorten the
+  crossings and stage the paths relative to the moving camera. Sample local
+  colour from the painting and add directional highlights to the feather edges.
+- **Scale** — Three paired flights of 1½ turns each. The GB10 rendered
+  and encoded 744 frames in 63.16 s with cached depth. CPU time across
+  threads was 199.89 s user and 96.86 s system.
+
+### Counter-rotating magpies (58)
+
+- **Initial state** — 57's birds crossed in three passes and banked with the flight.
+- **Goal state** — A new heading and axis of rotation for each landscape.
+- **Obstacle** — A sharp change of direction kinks the path. A natural spline
+  through the route keeps it smooth, and its curvature sets the sense of each spin.
+- **Scale** — Eight full turns per bird, each 1.7 bass notes long and at most 19°
+  per frame. The film renders in 65 s on the GB10.
+
+### Three magpies across five landscapes (57)
+
+- **Initial state** — 33 used depth for brushwork and camera offsets on the
+  last three shots. Its dissolves kept the two sources separate.
+- **Goal state** — Let the birds bank and pass behind terrain while keeping
+  the same stroke changes and piano cues.
+- **Obstacle** — Each clip shows one side of the landscape. Keep camera
+  travel small. Hold lake and valley geometry steady under moving mist,
+  and interpolate the reeds, grass and wave between depth estimates.
+- **Scale** — Each shot has 81,920 triangles. CUDA draws the two surfaces
+  during a dissolve and tests three shutter samples of the birds against
+  both depths. The GB10 rendered and encoded 744 frames in 61.20 s with
+  cached depth. The timed command used 197.83 s of CPU user time and
+  98.36 s of system time across threads, including encoding.
+
 ### 3D turn into the clouds (56)
 
 - **Initial state** — 55 slid sideways between two flat pictures.

@@ -2,6 +2,16 @@
 
 ## 2026-12-22
 
+- Study 60 combines 58's counterturns and 59's duet timing. Softer
+  moonlight leaves the birds in silhouette. The outer wing feathers
+  transmit more light than the feathers near the shoulder.
+- Study 59 lights the magpies using the landscape colours and a moving
+  directional light. A pair circles after each of three crossings in 31 seconds.
+- Study 58 sends 57's magpies in a new direction with each landscape. They roll,
+  somersault, spin flat and tumble against the curve of their flight.
+- Study 57 builds textured triangle meshes for all five shots in 33 and
+  flies three articulated magpies through the piano-timed dissolves.
+  Each landscape can also be exported as a static OBJ.
 - Study 56 replaces the sideways pan in 55. The camera leaves 29's last painting
   in 3D, circles left around the valley and lifts over volumetric clouds. The
   flock from 50 keeps its piano timing and now flies at real depths.

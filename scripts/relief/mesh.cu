@@ -3,7 +3,8 @@
 using Hit = unsigned long long;
 
 extern "C" __global__ void raster(const float3 *vertices, const int3 *faces,
-        int count, const float *camera, int scale, Hit *buffer) {
+        int count, const float *camera, int scale, Hit *buffer,
+        const unsigned char *transmission, float shutter) {
     int i = blockIdx.x*blockDim.x + threadIdx.x;
     if (i >= count) return;
     int3 face = faces[i];
@@ -30,6 +31,12 @@ extern "C" __global__ void raster(const float3 *vertices, const int3 *faces,
         float u=x+.5f-a.x, v=y+.5f-a.y;
         float s=(u*cy-v*cx)/det, t=(v*bx-u*by)/det, r=1-s-t;
         if (fminf(r,fminf(s,t)) < -.0001f) continue;
+        // Alpha-to-coverage leaves the depth test intact for the body and
+        // folded wings underneath. Interleave the three shutter samples.
+        if (transmission && transmission[i]) {
+            int rank = ((x^y)&1)*2 + (y&1);
+            if ((rank+shutter)*63.75f < transmission[i]) continue;
+        }
         float w[] = {r*a.z, s*b.z, t*c.z};
         float near=w[0]+w[1]+w[2];
         unsigned code = i;
@@ -77,4 +84,28 @@ extern "C" __global__ void plumage(const Hit *hits, const uchar3 *colors,
         c.x+=w*v.x; c.y+=w*v.y; c.z+=w*v.z; c.w+=w;
     }
     layer[i]=c;
+}
+
+// A rim on the sunward side of the visible feather silhouette. Keep the
+// premultiplied coverage so fine tips never spill light onto the landscape.
+extern "C" __global__ void rim(const float4 *ink, const float *light, float4 *out) {
+    int i=blockIdx.x*blockDim.x+threadIdx.x;
+    float4 c=ink[i];
+    if (c.w>0) {
+        float edge=0;
+        for (int j=1; j<=4; ++j) {
+            float x=fmaxf(0,fminf(1022.999f,i%1024+light[0]*j*1.85f));
+            float y=fmaxf(0,fminf(638.999f,i/1024+light[1]*j*1.85f));
+            int p=int(x)+int(y)*1024;
+            float u=x-int(x), v=y-int(y);
+            float top=ink[p].w*(1-u)+ink[p+1].w*u;
+            float bottom=ink[p+1024].w*(1-u)+ink[p+1025].w*u;
+            edge+=fmaxf(0,c.w-top*(1-v)-bottom*v)*(5-j)*.1f;
+        }
+        float maxColor=255*c.w;
+        c.x=fminf(maxColor,c.x+edge*light[3]*220);
+        c.y=fminf(maxColor,c.y+edge*light[4]*220);
+        c.z=fminf(maxColor,c.z+edge*light[5]*220);
+    }
+    out[i]=c;
 }
