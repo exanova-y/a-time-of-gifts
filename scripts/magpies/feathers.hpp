@@ -43,6 +43,7 @@ struct Bird {
         double angle = std::atan2(p.vy, p.vx);
         heading = {p.size*std::cos(angle), p.size*std::sin(angle)};
         normal = {-heading.y, heading.x};
+        heading = heading * p.reach;
     }
 
     void paint(const Point* pts, int count, Pigment color) {

@@ -15,11 +15,13 @@ Layout:
 ├── src/assets/        ambient.mp3 (the piano score) and dusk/ inputs
 ├── .dusk/             Untracked cache: ComfyUI, models, depth maps, builds
 └── scripts/
+    ├── aerial/        Native CUDA 3D camera and magpies over 29's valley
     ├── dusk*.py, dusk*.sh, dusk*.json   CPU pipeline, ComfyUI graphs, cuts
     ├── gpu/           CUDA renderers (Python + CuPy, .cu kernels)
     ├── journey/       Native CUDA cut of the seven-shot film
     ├── london/        Native CUDA study of shot 01, London
-    └── magpies/       Native CUDA magpie and station studies
+    ├── magpies/       Native CUDA magpie and station studies
+    └── pan/           Native CUDA pan from 29 to the magpies
 ```
 `src/assets/` keeps the same path as in `garden`, so the scripts run unchanged.
 
@@ -103,6 +105,30 @@ scripts/london/
 ├── main.cu        CUDA renderer
 └── render.sh      Build, score and encode
 ```
+
+### Dusk film
+
+[56](examples/56-dusk-magpies-clouds.mp4) plays 29's five landscapes. In the
+last, the camera circles left around the valley in 3D and lifts over the
+clouds as the magpies fly through. Run `bash scripts/aerial/render.sh` on the
+GB10 to rebuild it from 29. Edit `circle` in `scripts/aerial/camera.cuh` to
+change the camera path.
+
+```
+scripts/aerial/
+├── depth.py     Relief of the valley from video depth
+├── camera.cuh   Painter's view and the camera path
+├── clouds.cuh   Brush marks, cloud banks and far summits
+├── view.cuh     Ground, sky, cloud and feather passes
+├── flock.hpp    Study 50's flight placed in space
+├── main.cu      Frame loop
+└── render.sh    Build, score and encode
+```
+
+[55](examples/55-dusk-magpies-pan.mp4) plays 29's five landscapes, then pans
+left from the valley to the magpies in 50. Run `bash scripts/pan/render.sh`
+on the GB10 to rebuild it from those two videos. Set `depart` in
+`scripts/pan/main.cu` to start the pan earlier or later.
 
 ### Dusk storyboard
 
@@ -192,6 +218,8 @@ an existing cut keeps its number. The slow and quick cuts ran in parallel.
 | 01 London, snow and reflected light | [52](examples/52-dusk-london.mp4) | [Photo](originals/dusk-london.png) |
 | 01 London, height field on the Thames | [53](examples/53-dusk-thames.mp4) | [Compare](examples/53-dusk-thames.html) |
 | 01 London, fully replaced water | [54](examples/54-dusk-river.mp4) | [Compare](examples/53-dusk-thames.html?compare=54) |
+| Landscapes from 29, pan left to the magpies in 50 | [55](examples/55-dusk-magpies-pan.mp4) | — |
+| 3D turn over the valley in 29 as magpies fly through the clouds | [56](examples/56-dusk-magpies-clouds.mp4) | — |
 
 The five [individual shots](examples/dusk-shots/) use a separate 01–05
 sequence in [playback order](examples/dusk-shot-index.jpg).

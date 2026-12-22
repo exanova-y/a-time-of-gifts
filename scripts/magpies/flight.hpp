@@ -5,6 +5,7 @@
 
 struct Pose {
     double x, y, vx, vy, size, phase, bank, glide, shine;
+    double reach = 1;  // Length of the body after foreshortening.
 };
 
 namespace flight {

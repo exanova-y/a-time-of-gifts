@@ -1,5 +1,24 @@
 # Dusk motion studies
 
+### 3D turn into the clouds (56)
+
+- **Initial state** — 55 slid sideways between two flat pictures.
+- **Goal state** — One camera turning in space, with the magpies in the clouds.
+- **Obstacle** — The painting ends at its frame. Its estimated depth is close to
+  a tilted plane, so the frame is projected onto relief. Cloud banks and
+  invented summits cover what was never painted.
+- **Scale** — A 29° turn over 7.6 s, then a slow drift. All 977 frames render
+  and encode in 9 s on the GB10.
+
+### Pan to the magpies (55)
+
+- **Initial state** — 29 and 50 used piano excerpts 46 seconds apart.
+- **Goal state** — One camera move and one continuous recording.
+- **Obstacle** — Neither picture extends past its frame. Mirroring the edges
+  drew symmetrical trees, so the valley's right side fills the gap instead.
+- **Scale** — An 83-frame pan. Starting the score at 124.042 s keeps 29's
+  dissolves within about 50 ms of the bass and 50's first downbeat in place.
+
 ### Magpie rendering
 
 Study 49 lands downstrokes on 1, 3 and 5 of ten and holds the crest in the bank.

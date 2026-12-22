@@ -2,6 +2,11 @@
 
 ## 2026-12-22
 
+- Study 56 replaces the sideways pan in 55. The camera leaves 29's last painting
+  in 3D, circles left around the valley and lifts over volumetric clouds. The
+  flock from 50 keeps its piano timing and now flies at real depths.
+- Study 55 joins the five landscapes of 29 to the magpies of 50 with a camera
+  pan to the left. One unbroken piano excerpt runs under both.
 - Study 54 removes the photographed river before painting and builds the
   reflections from the skyline, lamp positions and moving wave surface.
 - Study 53 adds a moving height field to the painted Thames. Its comparison
