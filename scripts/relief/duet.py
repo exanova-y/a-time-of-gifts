@@ -89,7 +89,7 @@ def shade(mesh, pigment, sun, tint, bounce, transmission, daylight):
 class Flight:
     translucent = False
 
-    def __init__(self, t, view, image):
+    def __init__(self, t, view, image, depth):
         self.camera = view.get()
         self.index = int(np.clip(np.searchsorted(CUES, t, side="right") - 1, 0, 5))
         self.start, self.end = CUES[self.index : self.index + 2]

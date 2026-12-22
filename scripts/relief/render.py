@@ -142,7 +142,8 @@ def landscape(shot, depths, view):
 
 
 def expose(t, view, image, z0, z1, progress, order, duet):
-    formation = duet(t, view, image) if duet else flock
+    depth = z0 + (z1 - z0) * max(0, progress)
+    formation = duet(t, view, image, depth) if duet else flock
     birds = formation(t)
     if birds is None:
         return image
@@ -174,7 +175,7 @@ def expose(t, view, image, z0, z1, progress, order, duet):
     return (image * (1 - ink[:, :, 3:]) + ink[:, :, :3]).clip(0, 255).astype("uint8")
 
 
-def frames(paths, depths, start, duet=None):
+def frames(paths, depths, start, duet=None, sky=None):
     painter = Strokes(True)
     print(f"Depth and setup {perf_counter() - start:.2f}s", flush=True)
 
@@ -193,9 +194,19 @@ def frames(paths, depths, start, duet=None):
         b = a if p < 0 else landscape(second, depths, view)
         pair = a[0], b[0], wash, fine, p, order, index
         image = painter.render(i, pair, a[1], b[1])
+        if sky is not None and first[0] == "meadow":
+            image = sky.paint_sky(image, i, pair, a[1], b[1])
         yield expose(t, view, image, a[2], b[2], p, order, duet)
         if i % 96 == 0:
             print(f"Frame {i} at {perf_counter() - start:.2f}s", flush=True)
+
+
+def sources():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    paths = CUT["sources"](Path(".dusk/output/scenes"), cut="veo")
+    paths[2] = Path("examples/27-dusk-rainbow-oil.mp4")
+    depths = {p: surface(p, i in (2, 4)) for i, p in enumerate(paths)}
+    return paths, depths
 
 
 if __name__ == "__main__":
@@ -210,11 +221,8 @@ if __name__ == "__main__":
         "--meshes", action="store_true", help="Export five textured OBJ snapshots"
     )
     args = parser.parse_args()
-    CACHE.mkdir(parents=True, exist_ok=True)
     start = perf_counter()
-    paths = CUT["sources"](Path(".dusk/output/scenes"), cut="veo")
-    paths[2] = Path("examples/27-dusk-rainbow-oil.mp4")
-    depths = {p: surface(p, i in (2, 4)) for i, p in enumerate(paths)}
+    paths, depths = sources()
     if args.meshes:
         export(paths, depths)
         sys.exit()

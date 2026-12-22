@@ -109,6 +109,19 @@ scripts/london/
 
 ### Dusk film
 
+[63](examples/63-dusk-moon.mp4) holds the moonlit reeds until the first
+trio leaves. Run `uv run scripts/relief/moon.py --widths 5 32` to set the
+sky brush range in pixels. This uses shot 02 and the depth setup below.
+
+[62](examples/62-dusk-broad-sky.mp4) gives the opening sky of 60 broader
+marks. Run `uv run scripts/relief/counterturn.py --sky` for the full cut.
+[Compare 60 on the left and 62 on the right](examples/62-dusk-broad-sky.jpg).
+
+[61](examples/61-dusk-backlit.mp4) keeps 58's flight and gives the birds
+50's emerald plumage. The painting lights them: each patch of it is a lamp
+at its own depth, and the outer feathers glow when the light is behind. Run
+`uv run scripts/relief/backlit.py` with the same inputs as 57.
+
 [60](examples/60-dusk-counterduet.mp4) combines 58's counterturns with
 59's circling pairs. The moonlit birds start in silhouette. Light passes
 through the outer feathers as they turn. Run
@@ -141,7 +154,10 @@ scripts/relief/
 ├── render.py    Depth, camera, OBJ export and 33's stroke dissolves
 ├── mesh.cu      CUDA rasterization, visibility and feather transmission
 ├── magpies.py   Bodies, articulated wings and piano-timed flight
-├── counterturn.py  Route and counter-rotations for 58 and 60
+├── counterturn.py  Counterturns and film assembly
+├── sky.py       CUDA sky strokes and masks for the moon and reeds
+├── moon.py      Standalone moon shot with variable brush widths
+├── backlit.py   50's plumage lit by the painting for 61
 └── duet.py      Paired orbits and lighting for 59 and 60
 ```
 
@@ -261,6 +277,9 @@ an existing cut keeps its number. The slow and quick cuts ran in parallel.
 | Magpies reverse with each landscape and spin against their path | [58](examples/58-dusk-counterturn.mp4) | — |
 | Three magpies followed by a circling pair in changing light | [59](examples/59-dusk-duet.mp4) | — |
 | Counterturns and circling pairs with translucent wings | [60](examples/60-dusk-counterduet.mp4) | — |
+| 58's counterturns with 50's plumage, lit by each painting | [61](examples/61-dusk-backlit.mp4) | — |
+| Broader strokes in the first sky of 60 | [62](examples/62-dusk-broad-sky.mp4) | [Compare](examples/62-dusk-broad-sky.jpg) |
+| Moonlit reeds with varied sky strokes | [63](examples/63-dusk-moon.mp4) | — |
 
 The five [individual shots](examples/dusk-shots/) use a separate 01–05
 sequence in [playback order](examples/dusk-shot-index.jpg).

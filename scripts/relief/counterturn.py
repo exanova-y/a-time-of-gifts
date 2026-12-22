@@ -32,6 +32,7 @@ import numpy as np
 import render
 from dusk_score import BASS, CUE
 from magpies import bird, unit
+from sky import Sky
 
 # Leader's route: bass note, horizontal and vertical place in the frame, distance.
 # The direction reverses as each new painting arrives, on notes 4, 12, 20 and 24.
@@ -154,8 +155,8 @@ def attitude(note, k, pair=False):
     return np.eye(3), 0
 
 
-def flock(t):
-    parts, pigments = [], []
+def trio(t):
+    """Each bird's place, triangles, pigments and feather thinness."""
     note = np.interp(t + CUE, BASS, np.arange(len(BASS)))
     note += min(0, t) + max(0, t + CUE - BASS[-1])
     for k in range(3):
@@ -163,18 +164,21 @@ def flock(t):
         turn, open_wings = attitude(note, k)
         beat = note - 0.047 * k
         effort = np.clip(0.5 + 1.25 * np.sin(np.pi * beat), 0, 1) * (1 - open_wings)
-        mesh, color = bird(6 * np.pi * beat, effort)
+        mesh, color = bird(6 * np.pi * beat, effort, thin := [])
         # Lean into the curve between turns, as a bird does.
         lean = spin(ROLL, np.clip(1.5 * (axes @ bend)[1], -0.9, 0.9) + 0.35)
-        world = here + 0.074 * (mesh @ turn.T @ lean.T @ axes)
+        yield here, here + 0.074 * (mesh @ turn.T @ lean.T @ axes), color, thin
+
+
+def flock(t):
+    parts, pigments = [], []
+    for here, world, color, _ in trio(t):
         a, b, c = world.transpose(1, 0, 2)
         normal = np.cross(b - a, c - a)
         normal /= np.maximum(1e-10, np.linalg.norm(normal, axis=1, keepdims=True))
         light = abs(normal @ [0.35, -0.86, 0.36])
         haze = np.clip(0.085 * (here[2] - 1.2), 0.016, 0.23)
-        sky = np.array([91, 93, 153]) + np.clip((t - 2) / 4, 0, 1) * np.array(
-            [122, 110, 34]
-        )
+        sky = [91, 93, 153] + np.clip((t - 2) / 4, 0, 1) * np.array([122, 110, 34])
         pigments.append(
             color * (0.71 + 0.28 * light[:, None]) * (1 - haze) + sky * haze
         )
@@ -211,24 +215,26 @@ class CounterDuet(render.Flight):
         return p, turn.T @ axes, spread
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--duet",
-        action="store_true",
-        help="Alternate counterturns and circling pairs with translucent wings",
-    )
-    duet = parser.parse_args().duet
+def film(study, formation=None, sky=None):
     start = perf_counter()
     render.flock = flock
-    render.CACHE.mkdir(parents=True, exist_ok=True)
-    paths = render.CUT["sources"](render.Path(".dusk/output/scenes"), cut="veo")
-    paths[2] = render.Path("examples/27-dusk-rainbow-oil.mp4")
-    depths = {p: render.surface(p, i in (2, 4)) for i, p in enumerate(paths)}
-    study = "counterduet" if duet else "counterturn"
+    paths, depths = render.sources()
     silent = render.CACHE / f"{study}.mp4"
-    frames = render.frames(paths, depths, start, CounterDuet if duet else None)
+    frames = render.frames(paths, depths, start, formation, sky)
     render.CUT["encode"](frames, silent, crf=17)
     output = render.CUT["video_path"](render.CUT["EXAMPLES"], f"dusk-{study}.mp4")
     render.CUT["soundtrack"](silent, output, CUE)
     print(f"{output} in {perf_counter() - start:.2f}s")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--duet", action="store_true", help="Add circling pairs")
+    parser.add_argument("--sky", action="store_true", help="Duets with a broader sky")
+    args = parser.parse_args()
+    if args.sky:
+        film("broad-sky", CounterDuet, Sky())
+    elif args.duet:
+        film("counterduet", CounterDuet)
+    else:
+        film("counterturn")

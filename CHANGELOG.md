@@ -2,6 +2,10 @@
 
 ## 2026-12-22
 
+- Study 63 holds the moon shot for the first trio and varies sky brushes
+  from 5 to 32 pixels. Study 62 broadens the opening sky in the full cut.
+- Study 61 keeps 58's flight with 50's emerald vanes. The painting and its
+  depth light the birds, and their outer feathers glow against the light.
 - Study 60 combines 58's counterturns and 59's duet timing. Softer
   moonlight leaves the birds in silhouette. The outer wing feathers
   transmit more light than the feathers near the shoulder.

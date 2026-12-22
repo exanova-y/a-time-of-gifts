@@ -1,5 +1,36 @@
 # Dusk motion studies
 
+### Moonlit sky (62–63)
+
+- **Initial state** — The first sky in 60 had small marks and dissolved
+  into the meadow before the trio finished crossing.
+- **Goal state** — Hold the moon for one flight and mix broad strokes with
+  shorter accents.
+- **Obstacle** — Large strokes can cover the moon and reed tips. Protect
+  them with a soft mask and seed each sky stroke at birth to avoid flicker.
+- **Scale** — 62 used up to 2.7× the original width. In 63 the sky brushes
+  span 5–32 pixels. On the GB10 the 187-frame single shot took 22.89 s
+  including encoding, with 55.64 s of user CPU and 27.33 s of system CPU.
+
+### Backlit plumage on the counterturns (61)
+
+- **Initial state** — 58's birds had one fixed tint for every painting. 60's
+  see-through wings turned grey, because coverage dropped without adding light.
+- **Goal state** — 50's emerald vanes and glowing outer feathers on 58's flight.
+- **Obstacle** — 59's light table put every source 500–1,900 pixels outside
+  the frame, in saturated colours, at no distance. The moon is at (478, 132)
+  and lavender. The valley's lake is white and 1.9 units away, level with the
+  birds. Each 32-pixel cell of the painting is now a lamp at its mesh depth,
+  weighted by the solid angle the bird sees. Highlights are restored up to
+  9× because paint clips them.
+- **Scale** — 640 lamps per frame. Wings keep at least 86% coverage. The GB10
+  rendered and encoded 744 frames in 90.91 s while sharing the GPU, up from
+  66.01 s with the light table.
+- **Open question** — Lamps cover only what the camera sees. The half of the
+  world behind it gets the mean colour, which is wrong for the rainbow, whose
+  sun must be behind the viewer. The glow is one flat colour per feather
+  triangle. 50 drew a shaft and an inner vane on each feather.
+
 ### Counterturns and translucent wings (60)
 
 - **Initial state** — 58 had counterturns. The timed pairs in 59 had
