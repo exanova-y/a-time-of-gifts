@@ -1,0 +1,57 @@
+{
+  "id": "6e2e88ee-8498-421c-9684-18ca581271bf",
+  "version": 0.4,
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1, "type": "LoadImage", "title": "02   /   Painted meadow",
+      "pos": [0, 35], "size": [340, 310], "order": 0, "mode": 0, "flags": {},
+      "inputs": [],
+      "outputs": [{"name":"IMAGE","type":"IMAGE","links":[1]},{"name":"MASK","type":"MASK","links":null}],
+      "properties": {"Node name for S&R":"LoadImage"},
+      "widgets_values": ["dusk-grass.png","image"]
+    },
+    {
+      "id": 2, "type": "ImageCrop", "title": "Meadow framing   /   16:9",
+      "pos": [0, 430], "size": [340, 170], "order": 1, "mode": 0, "flags": {},
+      "inputs": [{"name":"image","type":"IMAGE","link":1}],
+      "outputs": [{"name":"IMAGE","type":"IMAGE","links":[2]}],
+      "properties": {"Node name for S&R":"ImageCrop"},
+      "widgets_values": [656,369,0,24]
+    },
+    {
+      "id": 3, "type": "Veo3VideoGenerationNode", "title": "Veo 3.1   /   Walking into the wind",
+      "pos": [430, 35], "size": [540, 655], "order": 2, "mode": 0, "flags": {},
+      "inputs": [{"name":"image","type":"IMAGE","link":2}],
+      "outputs": [{"name":"VIDEO","type":"VIDEO","links":[3]}],
+      "properties": {"Node name for S&R":"Veo3VideoGenerationNode"},
+      "widgets_values": [
+        "Begin on this exact gouache painting. A single unbroken first-person walk at blue hour, moving from the first frame. Take several quiet, unhurried steps into the tall meadow toward the sunlit saddle just left of the trees. A very slight rise and fall with each footfall, level horizon, fixed focal length. Close blue grasses brush past the lower corners, parting to reveal fresh golden blades. The trees drift slowly to the right while the pink clouds hang almost still. A crosswind sweeps left to right through the grass in overlapping ripples. Each clump bows, lingers, then lifts. A second softer gust catches the yellow tips. Keep the whole view hand-painted, with broken strokes of cobalt, violet and pale lemon, the original light and soft pigment texture. Keep walking through the final frame.",
+        "16:9","720p",
+        "optical zoom, stationary viewpoint, cuts, fast motion, shake, aerial view, paths, buildings, visible body, legs, hands, people, animals, lettering, flicker, photorealism",
+        6,true,"BLOCK",4219,"fixed","veo-3.1-generate",false
+      ]
+    },
+    {
+      "id": 4, "type": "Video Slice", "title": "First five seconds",
+      "pos": [1070, 35], "size": [360, 135], "order": 3, "mode": 0, "flags": {},
+      "inputs": [{"name":"video","type":"VIDEO","link":3}],
+      "outputs": [{"name":"VIDEO","type":"VIDEO","links":[4]}],
+      "properties": {"Node name for S&R":"Video Slice"},
+      "widgets_values": [0,5,true]
+    },
+    {
+      "id": 5, "type": "SaveVideo", "title": "Meadow   /   5 s silent study",
+      "pos": [1070, 258], "size": [400, 410], "order": 4, "mode": 0, "flags": {},
+      "inputs": [{"name":"video","type":"VIDEO","link":4}],
+      "outputs": [],
+      "properties": {"Node name for S&R":"SaveVideo"},
+      "widgets_values": ["meadow/veo31","mp4","h264","auto","auto"]
+    }
+  ],
+  "links": [[1,1,0,2,0,"IMAGE"],[2,2,0,3,0,"IMAGE"],[3,3,0,4,0,"VIDEO"],[4,4,0,5,0,"VIDEO"]],
+  "groups": [], "config": {},
+  "extra": {"ds":{"scale":0.82,"offset":[135,120]}}
+}

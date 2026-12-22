@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Time of Gifts · Dusk 51</title>
+<style>
+@font-face{font-family:Book;src:url(../src/assets/fonts/cmu-serif/cmu-serif-500-roman.woff2)}
+@font-face{font-family:Book;font-style:italic;src:url(../src/assets/fonts/cmu-serif/cmu-serif-500-italic.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3eb;color:#202930;font:14px/1.4 system-ui,sans-serif}
+main{width:min(93%,1160px);margin:0 auto;padding:3vh 0}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid;padding-bottom:10px}
+h1,blockquote{font:normal clamp(32px,4vw,52px)/1 Book,Georgia,serif;margin:0}
+h1{letter-spacing:-.04em}
+small,footer,a{font-size:12px;letter-spacing:.045em}
+small{color:#85462c;text-transform:uppercase;letter-spacing:.13em}
+video{display:block;width:min(100%,81vh);aspect-ratio:8/5;background:#16191d;margin:2.5vh auto 0}
+blockquote{font-style:italic;font-size:clamp(20px,2.7vh,29px);line-height:1.18;max-width:800px;text-align:center;margin:1.8vh auto;min-height:2.36em;display:grid;align-content:center}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+button{cursor:pointer;border:0;border-top:3px solid transparent;padding:5px 0;background:none;text-align:left;color:#515b60;font:inherit}
+button:is(:hover,[aria-current]){border-color:#9d4c31;color:#813720}
+button:focus-visible{outline:2px solid #9d4c31}
+button::before{content:"";display:block;aspect-ratio:8/5;background:url(51-dusk-a-time-of-gifts.jpg) calc(var(--i)*100% / 6) center/700% auto no-repeat;margin-bottom:7px}
+b{font-size:11px;letter-spacing:.06em;padding-right:5px}
+footer{margin-top:2vh;border-top:1px solid #bcb7ac;padding-top:12px;color:#515b60}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:850px){
+ nav{grid-template-columns:repeat(4,1fr)}
+ button{font-size:13px}
+}
+@media(max-width:520px){
+ nav{grid-template-columns:repeat(3,1fr);gap:6px}
+ header{gap:4px}
+ b{display:block}
+}
+</style>
+<main>
+<header><h1>A Time <i>of Gifts</i></h1><small>Dusk 51 &nbsp; / &nbsp; Seven shots</small></header>
+<video controls playsinline preload="auto" aria-label="A Time of Gifts, set to Canto Ostinato" src="51-dusk-a-time-of-gifts.mp4"></video>
+<blockquote></blockquote>
+<nav aria-label="Jump to shot"></nav>
+<footer><span>Patrick Leigh Fermor · <i>A Time of Gifts</i></span>
+<span>Simeon ten Holt · <i>Canto Ostinato</i></span>
+<a href="51-dusk-a-time-of-gifts.mp4">Watch film alone ↗</a></footer>
+</main>
+<script>
+const shots = [
+  [0, 'London', 'London had vanished and a lurid haze was the only hint of its whereabouts.'],
+  [139, 'Dordrecht', 'Leaning over a bridge I watched a string of barges gliding downstream underneath me'],
+  [280, 'Beyond Tiel', 'A gentle rolling landscape of water-meadow and ploughland and heath, with the snow melting here and there'],
+  [419, 'Koblenz', 'a neo-Gothic keep climbed into the sky on a staircase of vineyards'],
+  [557, 'Danube valley', 'the early mists, hovering in the valleys, floated the transparent peaks on air'],
+  [720, 'The platform', 'The magpies that flew to and fro in the thin yellow sunshine were beyond all joy-and-sorrow computation'],
+  [953, 'Budapest', 'it strings itself through Budapest like a thread through a bead'],
+]
+const video = document.querySelector('video')
+const nav = document.querySelector('nav')
+const quote = document.querySelector('blockquote')
+let active = -1
+function sync() {
+  const index = shots.findLastIndex(([frame]) => frame <= video.currentTime * 24 + .01)
+  if (active === index) return
+  if (active >= 0) nav.children[active].removeAttribute('aria-current')
+  active = index
+  nav.children[index].setAttribute('aria-current','true')
+  quote.textContent = '“' + shots[index][2] + '”'
+}
+shots.forEach(([frame, name], i) => {
+  const button = document.createElement('button')
+  button.style.setProperty('--i', i)
+  button.innerHTML = '<b>0' + (i+1) + '</b>' + name
+  button.onclick = () => {
+    video.currentTime = frame/24
+    video.play()
+  }
+  nav.append(button)
+})
+video.ontimeupdate = sync
+video.onseeked = sync
+sync()
+</script>
+</html>

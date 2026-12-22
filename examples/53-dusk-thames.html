@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Thames · Dusk 52 &amp; 53</title>
+<style>
+@font-face{font-family:Book;src:url(../src/assets/fonts/cmu-serif/cmu-serif-500-roman.woff2)}
+@font-face{font-family:Book;font-style:italic;src:url(../src/assets/fonts/cmu-serif/cmu-serif-500-italic.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#171e27;color:#faf1dd;font:14px/1.4 system-ui,sans-serif}
+main{width:min(94vw,109vh,1024px);margin:3vh auto}
+header,section,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{margin-bottom:1.5vh;align-items:baseline}
+h1{font:normal clamp(32px,5vh,54px)/1 Book,Georgia,serif;margin:0;letter-spacing:-.04em}
+small{color:#e7bf8d;font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+figure{position:relative;aspect-ratio:8/5;margin:0;background:#10151a;--edge:38%;touch-action:pan-y;cursor:ew-resize}
+video{display:block;width:100%;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--edge)) 0 0)}
+figure::after{content:"";position:absolute;left:var(--edge);top:0;bottom:0;border-left:1px solid #fff3dca6}
+figure[data-full]::after{display:none}
+button{color:inherit;background:none;border:0;padding:10px 0;white-space:nowrap;cursor:pointer;font:inherit}
+button:hover,a:hover,button[aria-pressed=true]{color:#edbf82}
+input{accent-color:#e8bc80;width:100%;min-width:0;cursor:pointer;margin:0}
+section{border-bottom:1px solid #56616b;padding:4px 0}
+nav{color:#ccd7df;font-size:13px;font-variant-numeric:tabular-nums}
+nav button{flex:none;min-width:3.5em}output{flex:none;white-space:nowrap}
+footer{font:italic 18px/1.3 Book,Georgia,serif;color:#c6ced6;margin-top:1vh}
+a{font:12px system-ui;color:inherit;text-underline-offset:4px}
+@media(max-width:550px){section,nav{gap:9px;font-size:12px}footer{font-size:15px}small{font-size:10px}}
+</style>
+<main>
+<header><h1><i>The</i> Thames</h1><small>01 &nbsp; / &nbsp; London</small></header>
+<figure aria-label="Drag across the river to compare the two versions">
+  <video id="waves" src="53-dusk-thames.mp4" muted playsinline loop preload="auto"></video>
+  <video id="old" src="52-dusk-london.mp4" muted playsinline loop preload="auto"></video>
+</figure>
+<section aria-label="Compare water motion">
+  <button id="first">52 · Optical flow</button>
+  <input type="range" id="split" aria-label="Amount of study 52 visible" value="38">
+  <button id="second">53 · Height field</button>
+</section>
+<nav aria-label="Playback">
+  <button id="play">Play</button>
+  <input id="time" type="range" aria-label="Playback time" max="6.95833" step="0.04166667" value="0">
+  <output>0.0 / 7 s</output>
+  <button id="sound" aria-pressed="false">Sound off</button>
+</nav>
+<footer>Simeon ten Holt · Canto Ostinato <a href="53-dusk-thames.mp4">Watch 53 alone ↗</a></footer>
+</main>
+<script>
+const find = s => document.querySelector(s)
+const waves = find('#waves'), old = find('#old'), split = find('#split'), frame = find('figure')
+function reveal(amount) {
+  split.value = amount
+  frame.style.setProperty('--edge', split.value + '%')
+  frame.toggleAttribute('data-full', ['0','100'].includes(split.value))
+}
+function drag(event) {
+  const box = frame.getBoundingClientRect()
+  reveal(100 * (event.clientX - box.left) / box.width)
+}
+frame.onpointerdown = event => { frame.setPointerCapture(event.pointerId); drag(event) }
+frame.onpointermove = event => { if (frame.hasPointerCapture(event.pointerId)) drag(event) }
+split.oninput = () => reveal(split.value)
+find('#first').onclick = () => reveal(100)
+find('#second').onclick = () => reveal(0)
+find('#time').oninput = event => {
+  const t = Number(event.target.value)
+  old.currentTime = waves.currentTime = t
+  find('output').value = t.toFixed(1) + ' / 7 s'
+}
+find('#sound').onclick = event => {
+  waves.muted = !waves.muted
+  event.target.textContent = waves.muted ? 'Sound off' : 'Sound on'
+  event.target.setAttribute('aria-pressed', String(!waves.muted))
+}
+function update() {
+  const t = waves.currentTime
+  find('#time').value = t
+  find('output').value = t.toFixed(1) + ' / 7 s'
+  if (!old.seeking && Math.abs(t - old.currentTime) > .045) old.currentTime = t
+  if (!waves.paused) requestAnimationFrame(update)
+}
+function pause() {
+  waves.pause()
+  old.pause()
+  find('#play').textContent = 'Play'
+}
+async function play() {
+  try {
+    await Promise.all([waves.play(), old.play()])
+    find('#play').textContent = 'Pause'
+    update()
+  } catch { pause() }
+}
+waves.ontimeupdate = () => { if (waves.paused) update() }
+find('#play').onclick = () => waves.paused ? play() : pause()
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+</script>
+</html>

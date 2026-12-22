@@ -1,0 +1,6 @@
+.dusk
+.dusk/
+__pycache__/
+.ruff_cache/
+.env
+.DS_Store
